@@ -29,7 +29,15 @@ const resolveSyncOptions = () => {
 
 const ensureRoleHierarchySchema = async () => {
   const queryInterface = seq.getQueryInterface();
-  const roleTable = await queryInterface.describeTable('roles');
+
+  let roleTable;
+
+  try {
+    roleTable = await queryInterface.describeTable('roles');
+  } catch (err) {
+    console.log('roles table does not exist yet, skipping schema update');
+    return;
+  }
 
   if (roleTable.parentRoleId) {
     return;
@@ -175,17 +183,21 @@ const connectDB = async () => {
     if (Chat.setupAssociations) Chat.setupAssociations();
     if (Message.setupAssociations) Message.setupAssociations();
     
-    // Keep schema sync opt-in to avoid expensive startup DDL on every boot.
-    await ensureRoleHierarchySchema();
-    // Note: ensureUserRoleColumnSize() no longer needed - role field removed from User model
-    // and role is now managed through UserRole model
-    const syncOptions = resolveSyncOptions();
-    if (syncOptions) {
-      await seq.sync(syncOptions);
-      console.log('All models synchronized', syncOptions);
-    } else {
-      console.log('Skipped Sequelize sync (SEQUELIZE_SYNC_MODE=none)');
-    }
+// Keep schema sync opt-in to avoid expensive startup DDL on every boot.
+// Keep schema sync opt-in to avoid expensive startup DDL on every boot.
+// Note: ensureUserRoleColumnSize() no longer needed - role field removed from User model
+// and role is now managed through UserRole model
+const syncOptions = resolveSyncOptions();
+
+if (syncOptions) {
+  await seq.sync(syncOptions);
+  console.log('All models synchronized', syncOptions);
+} else {
+  console.log('Skipped Sequelize sync (SEQUELIZE_SYNC_MODE=none)');
+}
+
+// Run schema updates after tables exist
+await ensureRoleHierarchySchema();
 
     // Ensure the holiday table exists for the leave-management holiday panel.
     await Holiday.sync();
