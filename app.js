@@ -14,7 +14,10 @@ const cors = require('cors');
 const app = express();
 
 app.use(cors({
-  origin: 'http://localhost:5173',
+  origin:  [
+    'http://localhost:5173',
+    'https://hr-system-production-91b2.up.railway.app'
+  ],
   credentials: true
 }));
 app.use(express.json());
