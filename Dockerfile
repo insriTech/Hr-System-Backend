@@ -1,15 +1,22 @@
 FROM node:20
 
+# Set working directory
 WORKDIR /app
 
+# Copy package files first for better Docker layer caching
 COPY package*.json ./
-RUN npm install -g nodemon && npm install
 
-# Only copy source after dependencies to optimize cache
+# Install dependencies
+RUN npm install
+
+# Copy application source
 COPY . .
 
+# Set environment
+ENV NODE_ENV=production
+
+# Railway provides PORT automatically
 EXPOSE 7000
 
-ENV NODE_ENV=development
-
-CMD ["nodemon", "app.js"]
+# Start the application
+CMD ["node", "server.js", "app.js"]
