@@ -19,4 +19,4 @@ ENV NODE_ENV=production
 EXPOSE 7000
 
 # Start the application
-CMD ["node", "server.js", "app.js"]
+CMD ["node", "server.js"]
