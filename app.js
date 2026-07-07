@@ -17,6 +17,7 @@ app.use(cors({
   origin:  [
     'http://localhost:5173',
     'https://hr-system-production-91b2.up.railway.app'
+    'https://hr-systemm-production.up.railway.app'
   ],
   credentials: true
 }));
